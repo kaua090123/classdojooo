@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exploradores do Conhecimento</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #0f172a; margin: 0; padding: 20px; color: #f8fafc; }
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: #38bdf8; margin-bottom: 5px; font-size: 2.5rem; text-shadow: 0 0 10px rgba(56, 189, 248, 0.3); }
+        p { color: #94a3b8; margin: 0; }
+        
+        .container { max-width: 1000px; margin: 0 auto; position: relative; }
+        
+        /* Painéis de Controle */
+        .box-controles { background: #1e293b; padding: 20px; border-radius: 16px; border: 1px solid #334155; margin-bottom: 25px; }
+        .flex-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+        .grupo-inputs { display: flex; gap: 10px; flex: 1; min-width: 300px; }
+        
+        input, select, button { padding: 12px; border-radius: 8px; border: 1px solid #475569; font-size: 16px; background: #0f172a; color: white; }
+        input { flex: 1; }
+        input:focus, select:focus { border-color: #38bdf8; outline: none; }
+        
+        button { background-color: #38bdf8; color: #0f172a; border: none; cursor: pointer; font-weight: bold; transition: all 0.2s; }
+        button:hover { background-color: #7dd3fc; transform: translateY(-1px); }
+        
+        .btn-sorteio { background-color: #a855f7; color: white; }
+        .btn-sorteio:hover { background-color: #c084fc; }
+        .btn-perigo { background-color: #ef4444; color: white; }
+        .btn-perigo:hover { background-color: #f87171; }
+
+        /* Central de Avisos Interna (Substitui os Alertas) */
+        .aviso-sistema { background: #1e1b4b; border: 2px solid #818cf8; color: #e0e7ff; padding: 15px; border-radius: 12px; margin-bottom: 20px; text-align: center; font-weight: bold; display: none; animation: fadeIn 0.3s; }
+        
+        /* Caixa de Confirmação Interna */
+        .confirmacao-caixa { background: #451a03; border: 2px solid #f59e0b; color: #fef3c7; padding: 15px; border-radius: 12px; margin-bottom: 20px; text-align: center; display: none; gap: 10px; justify-content: center; align-items: center; }
+        .btn-confirma { padding: 6px 15px; font-size: 14px; }
+
+        /* Grade de Alunos */
+        .grid-alunos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+        .card-aluno { background: #1e293b; padding: 20px; border-radius: 16px; text-align: center; border: 1px solid #334155; position: relative; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-aluno.destaque { border: 3px solid #f59e0b; transform: scale(1.05); box-shadow: 0 0 25px rgba(245, 158, 11, 0.4); }
+        
+        .btn-deletar { position: absolute; top: 10px; right: 10px; background: none; border: none; color: #64748b; cursor: pointer; font-size: 14px; padding: 5px; }
+        .btn-deletar:hover { color: #ef4444; }
+
+        .avatar { font-size: 56px; margin-bottom: 10px; display: inline-block; }
+        .nome { font-weight: bold; font-size: 18px; margin-bottom: 5px; color: #f1f5f9; }
+        .medalhas { font-size: 15px; color: #94a3b8; margin-bottom: 15px; }
+        .medalhas span { font-size: 24px; font-weight: bold; color: #f59e0b; }
+        
+        /* Seções de Atitudes */
+        .atitudes-container { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+        .btn-atitude { padding: 6px; font-size: 12px; border-radius: 6px; font-weight: normal; color: white; }
+        .btn-pos { background-color: #10b981; }
+        .btn-pos:hover { background-color: #34d399; }
+        .btn-neg { background-color: #f43f5e; }
+        .btn-neg:hover { background-color: #fb7185; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🚀 Exploradores do Conhecimento</h1>
+        <p>Painel de Controle da Tripulação</p>
+    </header>
+
+    <div id="avisoSistema" class="aviso-sistema"></div>
+    
+    <div id="caixaConfirmacao" class="confirmacao-caixa">
+        <span id="textoConfirmacao">Tem certeza?</span>
+        <button class="btn-confirma btn-pos" id="btnSim">Sim</button>
+        <button class="btn-confirma btn-perigo" id="btnNao">Não</button>
+    </div>
+
+    <div class="box-controles">
+        <div class="flex-row">
+            <div class="grupo-inputs">
+                <input type="text" id="nomeAluno" placeholder="Nome do novo astronauta...">
+                <select id="avatarAluno">
+                    <option value="🧑‍🚀">🧑‍🚀 Astronauta</option>
+                    <option value="👽">👽 Alien</option>
+                    <option value="🤖">🤖 Robô</option>
+                    <option value="🛸">🛸 Nave</option>
+                    <option value="🌟">🌟 Estrela</option>
+                </select>
+                <button onclick="adicionarAluno()">Recrutar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="box-controles" style="background: #111827;">
+        <div class="flex-row" style="justify-content: center; gap: 20px;">
+            <button class="btn-sorteio" onclick="sortearAluno()">🎲 Sorteio Aleatório</button>
+            <button class="btn-perigo" onclick="solicitarZerarTudo()">🔄 Zerar Pontuações</button>
+        </div>
+    </div>
+
+    <div class="grid-alunos" id="listaAlunos"></div>
+</div>
+
+<script>
+    let alunos = JSON.parse(localStorage.getItem('exploradoresDados')) || [
+        { id: 1, nome: "Lucas Silva", medalhas: 3, avatar: "🧑‍🚀" },
+        { id: 2, nome: "Beatriz Santos", medalhas: 5, avatar: "👽" }
+    ];
+
+    let acaoPendente = null; // Guarda o que fazer quando o usuário confirmar algo
+
+    function salvarDados() {
+        localStorage.setItem('exploradoresDados', JSON.stringify(alunos));
+    }
+
+    // Mostra uma mensagem na tela por alguns segundos
+    function mostrarAviso(texto, tempo = 4000) {
+        const aviso = document.getElementById('avisoSistema');
+        aviso.innerText = texto;
+        aviso.style.display = 'block';
+        setTimeout(() => {
+            aviso.style.display = 'none';
+        }, tempo);
+    }
+
+    // Mostra a barra de confirmação interna
+    function mostrarConfirmacao(texto, acao) {
+        const caixa = document.getElementById('caixaConfirmacao');
+        document.getElementById('textoConfirmacao').innerText = texto;
+        caixa.style.display = 'flex';
+        
+        document.getElementById('btnSim').onclick = () => {
+            acao();
+            caixa.style.display = 'none';
+        };
+        document.getElementById('btnNao').onclick = () => {
+            caixa.style.display = 'none';
+        };
+    }
+
+    function renderizarAlunos() {
+        const container = document.getElementById('listaAlunos');
+        container.innerHTML = ''; 
+
+        if (alunos.length === 0) {
+            container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: #64748b; padding: 20px;">Nenhum tripulante cadastrado ainda.</p>`;
+            return;
+        }
+
+        alunos.forEach(aluno => {
+            const card = document.createElement('div');
+            card.className = 'card-aluno';
+            card.id = `aluno-${aluno.id}`;
+            card.innerHTML = `
+                <button class="btn-deletar" onclick="solicitarRemover(${aluno.id}, '${aluno.nome}')">❌</button>
+                <div class="avatar">${aluno.avatar}</div>
+                <div class="nome">${aluno.nome}</div>
+                <div class="medalhas">Pontos: <span>${aluno.medalhas}</span></div>
+                
+                <div style="font-size: 11px; color: #64748b; margin-top: 5px;">Dar ponto por:</div>
+                <div class="atitudes-container">
+                    <button class="btn-atitude btn-pos" onclick="mudarPontos(${aluno.id}, 1)">🤝 Foco/Ajuda</button>
+                    <button class="btn-atitude btn-pos" onclick="mudarPontos(${aluno.id}, 1)">📝 Tarefa</button>
+                    <button class="btn-atitude btn-neg" onclick="mudarPontos(${aluno.id}, -1)">🗣️ Conversa</button>
+                    <button class="btn-atitude btn-neg" onclick="mudarPontos(${aluno.id}, -1)">⏳ Atraso</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function mudarPontos(id, quantidade) {
+        const aluno = alunos.find(a => a.id === id);
+        if (aluno) {
+            aluno.medalhas += quantidade;
+            if (aluno.medalhas < 0) aluno.medalhas = 0; 
+            salvarDados();
+            renderizarAlunos(); 
+        }
+    }
+
+    function adicionarAluno() {
+        const nomeInput = document.getElementById('nomeAluno');
+        const avatarInput = document.getElementById('avatarAluno');
+
+        if (nomeInput.value.trim() === '') {
+            mostrarAviso('⚠️ Por favor, digite o nome do aluno antes de salvar.');
+            return;
+        }
+
+        const novoAluno = {
+            id: Date.now(), 
+            nome: nomeInput.value,
+            medalhas: 0,
+            avatar: avatarInput.value
+        };
+
+        alunos.push(novoAluno);
+        nomeInput.value = ''; 
+        salvarDados();
+        renderizarAlunos(); 
+        mostrarAviso(`✅ ${novoAluno.nome} entrou para a tripulação!`, 2500);
+    }
+
+    function solicitarRemover(id, nome) {
+        mostrarConfirmacao(`Deseja remover o aluno ${nome}?`, () => {
+            alunos = alunos.filter(aluno => aluno.id !== id);
+            salvarDados();
+            renderizarAlunos();
+            mostrarAviso(`❌ Aluno removido com sucesso.`);
+        });
+    }
+
+    function solicitarZerarTudo() {
+        mostrarConfirmacao("Deseja ZERAR a pontuação de todos os alunos?", () => {
+            alunos.forEach(aluno => aluno.medalhas = 0);
+            salvarDados();
+            renderizarAlunos();
+            mostrarAviso("🔄 Todas as pontuações foram zeradas!");
+        });
+    }
+
+    function sortearAluno() {
+        if (alunos.length === 0) {
+            mostrarAviso("⚠️ Adicione tripulantes antes de fazer um sorteio.");
+            return;
+        }
+
+        document.querySelectorAll('.card-aluno').forEach(card => card.classList.remove('destaque'));
+
+        const indice = Math.floor(Math.random() * alunos.length);
+        const sorteado = alunos[indice];
+
+        const cardSorteado = document.getElementById(`aluno-${sorteado.id}`);
+        if (cardSorteado) {
+            cardSorteado.classList.add('destaque');
+            cardSorteado.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Exibe quem foi sorteado na barra superior em vez do pop-up do sistema
+            mostrarAviso(`🎯 Astronauta escalado para a missão: ${sorteado.nome.toUpperCase()}!`, 6000);
+        }
+    }
+
+    renderizarAlunos();
+</script>
+
+</body>
+</html>
